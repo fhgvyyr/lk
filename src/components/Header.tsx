@@ -33,7 +33,7 @@ export function Header({
   const isHome = currentScreen === "home";
 
   return (
-    <header className="sticky top-0 z-30 w-full backdrop-blur-xl bg-[#08051d]/75 border-b border-purple-500/25">
+    <header className="sticky top-0 z-30 w-full pt-[env(safe-area-inset-top)] backdrop-blur-xl bg-[#08051d]/75 border-b border-purple-500/25">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         {/* Left: Menu button (or Back + Menu on sub-screens) */}
         <div className="flex items-center gap-1 min-w-[44px]">
@@ -109,7 +109,7 @@ export function Header({
         </button>
 
         {/* Right: Settings button */}
-        <div className="flex items-center justify-end min-w-[44px]">
+        <div className="flex items-center justify-end gap-2 min-w-[44px]">
           <button
             type="button"
             onClick={onOpenSettings}

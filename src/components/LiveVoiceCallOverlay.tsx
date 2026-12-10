@@ -247,7 +247,7 @@ export function LiveVoiceCallOverlay({
       />
 
       {/* Top Bar */}
-      <header className="relative z-10 max-w-2xl w-full mx-auto px-5 pt-5 pb-3 flex items-center justify-between">
+      <header className="relative z-10 max-w-2xl w-full mx-auto px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <span className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-white">
             HUMU
@@ -411,7 +411,7 @@ export function LiveVoiceCallOverlay({
       </div>
 
       {/* Bottom 3 Call Controls: Mute · End · Minimize */}
-      <footer className="relative z-10 max-w-md w-full mx-auto px-8 pb-9 pt-4 flex items-center justify-around">
+      <footer className="relative z-10 max-w-md w-full mx-auto px-8 pb-[calc(env(safe-area-inset-bottom)+2.25rem)] pt-4 flex items-center justify-around">
         <button
           type="button"
           onClick={onToggleMute}

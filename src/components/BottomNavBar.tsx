@@ -32,7 +32,7 @@ export function BottomNavBar({
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 backdrop-blur-xl bg-[#08051e]/88 border-t border-purple-500/30 shadow-[0_-8px_32px_rgba(88,28,135,0.28)]"
+      className="fixed bottom-0 left-0 right-0 z-40 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl bg-[#08051e]/88 border-t border-purple-500/30 shadow-[0_-8px_32px_rgba(88,28,135,0.28)]"
     >
       <div className="max-w-2xl mx-auto px-2 h-16 grid grid-cols-5 items-center relative">
         {/* 1. Home */}

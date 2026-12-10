@@ -103,6 +103,7 @@ export function useLiveVoiceSession({
   const sourceNodeRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const nextStartTimeRef = useRef(0);
   const activePlaybackNodesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
+  const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
 
   const isMutedRef = useRef(false);
   const phaseRef = useRef<LiveVoicePhase>("idle");
@@ -228,6 +229,11 @@ export function useLiveVoiceSession({
       wsRef.current = null;
     }
 
+    if (wakeLockRef.current) {
+      wakeLockRef.current.release().catch(() => undefined);
+      wakeLockRef.current = null;
+    }
+
     setAudioLevel(0);
   }, [clearScheduledAudio]);
 
@@ -323,6 +329,18 @@ export function useLiveVoiceSession({
           },
         });
         mediaStreamRef.current = stream;
+
+        // Keep Android phone screen awake during live hands-free voice conversation
+        try {
+          const navWithWakeLock = navigator as Navigator & {
+            wakeLock?: { request: (type: "screen") => Promise<{ release: () => Promise<void> }> };
+          };
+          if (navWithWakeLock.wakeLock) {
+            wakeLockRef.current = await navWithWakeLock.wakeLock.request("screen");
+          }
+        } catch {
+          // Wake Lock optional on unsupported browsers
+        }
 
         const protocol = window.location.protocol === "https:" ? "wss" : "ws";
         const ws = new WebSocket(`${protocol}://${window.location.host}/api/live`);
@@ -496,7 +514,19 @@ export function useLiveVoiceSession({
   );
 
   useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        if (outputCtxRef.current?.state === "suspended") {
+          outputCtxRef.current.resume().catch(() => undefined);
+        }
+        if (inputCtxRef.current?.state === "suspended") {
+          inputCtxRef.current.resume().catch(() => undefined);
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       cleanupHardwareAndWs();
     };
   }, [cleanupHardwareAndWs]);

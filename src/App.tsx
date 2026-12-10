@@ -26,6 +26,7 @@ import {
   TranslatorScreen,
 } from "./components/MoreToolsScreens";
 import { NavigationDrawer } from "./components/NavigationDrawer";
+import { OfflineIndicator } from "./components/PWAInstallButton";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { VoiceScreen } from "./components/VoiceScreen";
 import { WallpaperBackdrop } from "./components/WallpaperBackdrop";
@@ -655,11 +656,13 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen relative text-slate-100 flex flex-col">
+    <div className="min-h-screen relative text-slate-100 flex flex-col overflow-x-hidden">
       <WallpaperBackdrop
         wallpaperId={settings.wallpaperId || "screenshot_bloom"}
         customWallpaperDataUrl={settings.customWallpaperDataUrl}
       />
+
+      <OfflineIndicator />
 
       <div className="relative z-10 flex flex-col min-h-screen">
         <Header
