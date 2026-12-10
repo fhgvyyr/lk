@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: "Outfit", system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #060414;
+    color: #f4f1ff;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Glowing Neon Borders & Surfaces inspired by HUMU AI reference */
+.humu-bg-canvas {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(139, 92, 246, 0.28) 0%, rgba(59, 130, 246, 0.14) 36%, rgba(6, 4, 20, 0) 70%),
+    radial-gradient(circle at 12% 10%, rgba(217, 70, 239, 0.20) 0%, transparent 40%),
+    radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.18) 0%, transparent 42%),
+    linear-gradient(180deg, #07051a 0%, #0b0724 48%, #060312 100%);
+}
+
+.humu-neon-card {
+  background: linear-gradient(155deg, rgba(28, 16, 66, 0.72) 0%, rgba(12, 10, 36, 0.84) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.42);
+  box-shadow:
+    0 0 22px rgba(139, 92, 246, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+}
+
+.humu-neon-card-blue {
+  background: linear-gradient(155deg, rgba(16, 24, 68, 0.72) 0%, rgba(10, 12, 38, 0.84) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  box-shadow:
+    0 0 22px rgba(59, 130, 246, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+}
+
+.humu-neon-btn {
+  position: relative;
+  background: linear-gradient(145deg, rgba(34, 18, 74, 0.82) 0%, rgba(16, 16, 52, 0.88) 100%);
+  border: 1px solid rgba(192, 132, 252, 0.48);
+  box-shadow:
+    0 0 18px rgba(168, 85, 247, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.humu-neon-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(232, 121, 249, 0.85);
+  box-shadow:
+    0 0 28px rgba(192, 132, 252, 0.36),
+    0 0 12px rgba(56, 189, 248, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.humu-neon-btn:active {
+  transform: scale(0.98);
+}
+
+.humu-orb-glow {
+  background: radial-gradient(circle at 32% 28%, #e879f9 0%, #9333ea 45%, #2563eb 100%);
+  box-shadow:
+    0 0 28px rgba(192, 132, 252, 0.65),
+    0 0 54px rgba(59, 130, 246, 0.45),
+    inset 0 2px 6px rgba(255, 255, 255, 0.45);
+}
+
+/* Compositor-only Avatar & Voice Animations */
+@keyframes humuBreathe {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.018);
+  }
+}
+
+@keyframes humuHaloSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes humuRipple {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+}
+
+@keyframes humuSpeakPulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.045);
+    filter: brightness(1.14);
+  }
+}
+
+@keyframes humuFloatButterfly {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(4px, -9px, 0) rotate(4deg);
+    opacity: 1;
+  }
+}
+
+.animate-humu-breathe {
+  animation: humuBreathe 5.2s ease-in-out infinite;
+}
+
+.animate-humu-halo {
+  animation: humuHaloSpin 22s linear infinite;
+}
+
+.animate-humu-ripple {
+  animation: humuRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-humu-speak {
+  animation: humuSpeakPulse 0.65s ease-in-out infinite;
+}
+
+.animate-humu-butterfly {
+  animation: humuFloatButterfly 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-humu-breathe,
+  .animate-humu-halo,
+  .animate-humu-ripple,
+  .animate-humu-speak,
+  .animate-humu-butterfly {
+    animation: none !important;
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(10, 6, 30, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.4);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(192, 132, 252, 0.7);
+}

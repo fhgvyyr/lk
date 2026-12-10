@@ -1,0 +1,6 @@
+{
+  "name": "HUMU AI",
+  "description": "HUMU AI — Your Personal Assistant with voice interaction, multimodal camera vision, Jarvis hands-free mode, live weather, and smart tools.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
