@@ -62,6 +62,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   voiceRate: 1,
   voicePitch: 1,
   selectedVoiceName: "",
+  humuVoiceId: "Sulafat",
   autoSpeakReplies: true,
   jarvisConfirmSensitive: true,
   notificationReadAllowed: false,
@@ -653,10 +654,11 @@ export default function App() {
       speech.stopListening();
     }
     setScreen(next);
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   };
 
   return (
-    <div className="min-h-screen relative text-slate-100 flex flex-col overflow-x-hidden">
+    <div className="min-h-[100dvh] relative text-slate-100 flex flex-col overflow-x-clip">
       <WallpaperBackdrop
         wallpaperId={settings.wallpaperId || "screenshot_bloom"}
         customWallpaperDataUrl={settings.customWallpaperDataUrl}
@@ -664,7 +666,7 @@ export default function App() {
 
       <OfflineIndicator />
 
-      <div className="relative z-10 flex flex-col min-h-screen">
+      <div className="relative z-10 flex flex-col min-h-[100dvh]">
         <Header
           currentScreen={screen}
           onOpenMenu={() => setDrawerOpen(true)}
@@ -874,11 +876,23 @@ export default function App() {
               onTestVoice={() =>
                 speech.speak(
                   settings.speechLang === "bn-BD" || settings.language === "bn"
-                    ? `হ্যালো ${settings.userName || "বস"}, আমি হুমু। আমাকে তৈরি করেছেন রাকিব মাহমুদ। বলুন, কীভাবে সাহায্য করতে পারি?`
-                    : `Hello ${settings.userName || "Boss"}, I am HUMU, created by Rakib Mahmud. How can I help you today?`,
+                    ? `হাই ${settings.userName || "বন্ধু"}! আমার নাম হুমাইরা, সবাই আদর করে হুমু বলে ডাকে। বলো, আজ তোমার কী কাজ করে দেব?`
+                    : `Hi ${settings.userName || "there"}! My name is Humaira, everyone affectionately calls me Humu. How can I help you today?`,
                   settings.speechLang === "bn-BD" || settings.language === "bn"
                     ? "bn"
                     : "en"
+                )
+              }
+              onPreviewHumuVoice={(voiceId) =>
+                speech.speak(
+                  settings.speechLang === "bn-BD" || settings.language === "bn"
+                    ? `হাই! আমার নাম হুমাইরা, সবাই আদর করে হুমু বলে ডাকে। বলো, তোমার কী সাহায্য লাগবে?`
+                    : `Hi! My name is Humaira, everyone affectionately calls me Humu. What can I do for you?`,
+                  settings.speechLang === "bn-BD" || settings.language === "bn"
+                    ? "bn"
+                    : "en",
+                  undefined,
+                  voiceId
                 )
               }
               onTriggerCheckInNow={() => triggerCheckIn(true)}

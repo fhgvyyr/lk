@@ -154,6 +154,7 @@ export async function generateForgeOutput(payload: {
 export async function generateSpeechAudio(payload: {
   text: string;
   lang?: "bn" | "en";
+  voiceName?: string;
 }): Promise<{ audioBase64: string; mimeType: string }> {
   const res = await fetch("/api/tts", {
     method: "POST",

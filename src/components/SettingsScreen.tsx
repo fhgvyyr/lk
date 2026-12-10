@@ -30,8 +30,42 @@ interface SettingsScreenProps {
   onClearHistory: () => void;
   onClearChat: () => void;
   onTestVoice: () => void;
+  onPreviewHumuVoice: (voiceId: string) => void;
   onTriggerCheckInNow: () => void;
 }
+
+const HUMU_FEMALE_VOICES = [
+  {
+    id: "Sulafat",
+    title: "হুমাইরা স্পেশাল (Warm & Sweet)",
+    desc: "উষ্ণ, মিষ্টি, ঘনিষ্ঠ ও স্বাভাবিক মেয়ের কণ্ঠ (ডিফল্ট)",
+  },
+  {
+    id: "Achernar",
+    title: "মায়াবী ও কোমল (Soft & Soothing)",
+    desc: "শান্ত, নরম ও মন ছুঁয়ে যাওয়া সুরেলা কণ্ঠ",
+  },
+  {
+    id: "Leda",
+    title: "তরুণী ও প্রাণবন্ত (Youthful & Lively)",
+    desc: "উচ্ছ্বল, সতেজ ও তারুণ্যদীপ্ত মেয়ের কণ্ঠ",
+  },
+  {
+    id: "Aoede",
+    title: "সাবলীল ও প্রাণখোলা (Breezy & Natural)",
+    desc: "হালকা, বন্ধুভাবাপন্ন ও ঘরোয়া কথাবার্তার কণ্ঠ",
+  },
+  {
+    id: "Despina",
+    title: "প্রিমিয়াম ও মসৃণ (Smooth & Polished)",
+    desc: "মসৃণ, পরিশীলিত ও আকর্ষণীয় কণ্ঠ",
+  },
+  {
+    id: "Callirrhoe",
+    title: "আন্তরিক ও সহজ (Casual & Friendly)",
+    desc: "সহজ-সরল, হাসিখুশি ও ন্যাচারাল টোন",
+  },
+];
 
 const AVATAR_PRESETS: Array<{ id: AvatarPresetId; label: string; desc: string }> = [
   { id: "humu_portrait", label: "HUMU Portrait", desc: "Signature neon halo portrait" },
@@ -70,6 +104,7 @@ export function SettingsScreen({
   onClearHistory,
   onClearChat,
   onTestVoice,
+  onPreviewHumuVoice,
   onTriggerCheckInNow,
 }: SettingsScreenProps) {
   const avatarFileRef = useRef<HTMLInputElement>(null);
@@ -563,7 +598,7 @@ export function SettingsScreen({
 
           <div>
             <label className="block text-xs text-purple-200 mb-1.5">
-              TTS Voice (System Fallback)
+              Browser Fallback Voice (অফলাইনে)
             </label>
             <select
               value={settings.selectedVoiceName}
@@ -572,13 +607,77 @@ export function SettingsScreen({
               }
               className="w-full px-3 py-2.5 rounded-xl bg-[#08051c] border border-purple-400/35 text-xs sm:text-sm text-white"
             >
-              <option value="">HUMU Human Voice (Default)</option>
+              <option value="">Humaira Natural Voice (Recommended)</option>
               {availableVoices.map((v, idx) => (
                 <option key={`${v.voiceURI}-${v.name}-${v.lang}-${idx}`} value={v.name}>
                   {v.name} ({v.lang})
                 </option>
               ))}
             </select>
+          </div>
+        </div>
+
+        {/* Female Human Voice Selector */}
+        <div className="space-y-2.5 pt-2 border-t border-purple-400/20">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold text-white">
+                হুমাইরার অরিজিনাল মেয়ের কণ্ঠ (Human Female Voice)
+              </p>
+              <p className="text-[11px] text-purple-200/70">
+                লাইভ কল এবং ভয়েস উত্তরের জন্য সবচেয়ে প্রিমিয়াম ও মানুষের মতো মেয়ের কণ্ঠ বেছে নিন
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {HUMU_FEMALE_VOICES.map((voice) => {
+              const currentVoice = settings.humuVoiceId || "Sulafat";
+              const isSelected = currentVoice === voice.id;
+              return (
+                <div
+                  key={voice.id}
+                  className={`p-3 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
+                    isSelected
+                      ? "bg-purple-600/30 border-fuchsia-400 shadow-[0_0_16px_rgba(232,121,249,0.28)]"
+                      : "bg-[#0a0622]/75 border-purple-500/25 hover:border-purple-400/50"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSettings((p) => ({
+                        ...p,
+                        humuVoiceId: voice.id,
+                        selectedVoiceName: "",
+                      }))
+                    }
+                    className="text-left cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-white">{voice.title}</span>
+                      {isSelected && <Check className="w-3.5 h-3.5 text-fuchsia-300 shrink-0" />}
+                    </div>
+                    <p className="text-[11px] text-purple-200/75 mt-1 leading-snug">
+                      {voice.desc}
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSettings((p) => ({
+                        ...p,
+                        humuVoiceId: voice.id,
+                        selectedVoiceName: "",
+                      }));
+                      onPreviewHumuVoice(voice.id);
+                    }}
+                    className="self-start px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-[11px] font-semibold text-sky-100 cursor-pointer"
+                  >
+                    ভয়েস শুনুন
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
 

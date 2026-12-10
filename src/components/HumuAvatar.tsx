@@ -66,17 +66,16 @@ export function HumuAvatar({
     <div className="relative flex items-center justify-center py-3 select-none">
       {/* Ambient Radial Aura */}
       <div
-        className={`pointer-events-none absolute rounded-full blur-3xl transition-all duration-500 ${
+        className={`pointer-events-none absolute rounded-full transition-transform duration-500 ${
           size === "lg" ? "w-72 h-72" : "w-48 h-48"
-        } ${
-          isListening
-            ? "bg-gradient-to-tr from-sky-500/45 via-fuchsia-500/40 to-purple-600/45 scale-110"
+        } ${isListening || isSpeaking ? "scale-110" : isProcessing ? "scale-105" : "scale-100"}`}
+        style={{
+          background: isListening
+            ? "radial-gradient(circle, rgba(56,189,248,0.42) 0%, rgba(217,70,239,0.24) 45%, transparent 72%)"
             : isSpeaking
-            ? "bg-gradient-to-tr from-fuchsia-500/50 via-purple-500/45 to-cyan-400/40 scale-110"
-            : isProcessing
-            ? "bg-gradient-to-tr from-indigo-500/45 via-purple-500/45 to-sky-400/45 scale-105"
-            : "bg-gradient-to-tr from-purple-600/35 via-fuchsia-500/25 to-blue-500/30"
-        }`}
+            ? "radial-gradient(circle, rgba(217,70,239,0.46) 0%, rgba(56,189,248,0.25) 45%, transparent 72%)"
+            : "radial-gradient(circle, rgba(168,85,247,0.34) 0%, rgba(59,130,246,0.18) 48%, transparent 72%)",
+        }}
       />
 
       {/* Listening Ripple Rings */}
@@ -92,15 +91,13 @@ export function HumuAvatar({
 
       {/* Speaking Energy Rings */}
       {isSpeaking && (
-        <span className="pointer-events-none absolute w-56 h-56 sm:w-64 sm:h-64 rounded-full border-2 border-fuchsia-400/75 shadow-[0_0_32px_rgba(232,121,249,0.5)] animate-humu-speak" />
+        <span className="pointer-events-none absolute w-56 h-56 sm:w-64 sm:h-64 rounded-full border-2 border-fuchsia-400/75 shadow-[0_0_24px_rgba(232,121,249,0.45)] animate-humu-speak" />
       )}
 
       {/* Floating Neon Butterflies matching reference artwork */}
-      <ButterflySvg className="pointer-events-none absolute -top-1 left-2 sm:left-4 w-7 h-7 drop-shadow-[0_0_10px_rgba(232,121,249,0.85)] animate-humu-butterfly" />
-      <ButterflySvg
-        className="pointer-events-none absolute top-6 -right-1 sm:right-1 w-8 h-8 drop-shadow-[0_0_12px_rgba(168,85,247,0.9)] animate-humu-butterfly"
-      />
-      <ButterflySvg className="pointer-events-none absolute bottom-4 -left-1 sm:left-3 w-5 h-5 drop-shadow-[0_0_8px_rgba(56,189,248,0.8)] animate-humu-butterfly" />
+      <ButterflySvg className="pointer-events-none absolute -top-1 left-2 sm:left-4 w-7 h-7 animate-humu-butterfly" />
+      <ButterflySvg className="pointer-events-none absolute top-6 -right-1 sm:right-1 w-8 h-8 animate-humu-butterfly" />
+      <ButterflySvg className="pointer-events-none absolute bottom-4 -left-1 sm:left-3 w-5 h-5 animate-humu-butterfly" />
 
       {/* Outer Rotating Neon Halo Ring */}
       <div

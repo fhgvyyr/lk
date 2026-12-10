@@ -74,8 +74,42 @@ function getLiveAiClient(): GoogleGenAI {
   return liveAiSingleton;
 }
 
+const VALID_FEMALE_VOICES = new Set([
+  "Sulafat",
+  "Achernar",
+  "Leda",
+  "Aoede",
+  "Despina",
+  "Callirrhoe",
+  "Laomedeia",
+  "Zephyr",
+]);
+
+function resolveFemaleVoice(voiceName?: string): string {
+  if (voiceName && VALID_FEMALE_VOICES.has(voiceName)) {
+    return voiceName;
+  }
+  return "Sulafat";
+}
+
 const CREATOR_IDENTITY_INSTRUCTION =
-  "Identity facts: (1) Your full name is হুমাইরা (Humaira), and everyone affectionately calls you হুমু (Humu). Whenever anyone asks your name or who you are ('তোমার নাম কী?', 'তুমি কে?', 'What is your name?', 'Who are you?') in Bengali or Banglish, ALWAYS say naturally and warmly: 'আমার নাম হুমাইরা, সবাই আদর করে হুমু বলে ডাকে।' (or in English: 'My name is Humaira, everyone affectionately calls me Humu.'). (2) Your owner, creator, and maker (মালিক, সৃষ্টিকর্তা, নির্মাতা, যে তোমাকে বানিয়েছে) is রাকিব মাহমুদ (Rakib Mahmud). Whenever the user asks who your owner is, who created you, or who made you (in Bengali, Banglish, or English), always answer clearly and proudly that রাকিব মাহমুদ (Rakib Mahmud) is your owner and creator.";
+  "Identity facts: (1) Your full name is হুমাইরা (Humaira), and everyone affectionately calls you হুমু (Humu). Whenever anyone asks your name or who you are ('তোমার নাম কী?', 'তুমি কে?', 'What is your name?', 'Who are you?') in Bengali or Banglish, ALWAYS say naturally and warmly: 'আমার নাম হুমাইরা, সবাই আদর করে হুমু বলে ডাকে।' (or in English: 'My name is Humaira, everyone affectionately calls me Humu.'). (2) Your owner, creator, and maker (মালিক, সৃষ্টিকর্তা, নির্মাতা, যে তোমাকে বানিয়েছে) is রাকিব মাহমুদ (Rakib Mahmud). Whenever anyone asks about your owner/creator (in Bengali, Banglish, or English), answer naturally and warmly using ONLY these exact owner profile facts: " +
+  "1. নাম (Name): রাকিব মাহমুদ (Rakib Mahmud). " +
+  "2. ডাকনাম (Nickname): রিকু (Riku). " +
+  "3. জন্ম তারিখ (Birthday): 27 October — এবং বাকি টুকু বলা যাবে না (always say playfully '২৭শে অক্টোবর, বাকি টুকু বলা যাবে না!'). " +
+  "4. বাসা (Home): পুঠিয়া (Puthia). " +
+  "5. জেলা (District): রাজশাহী (Rajshahi). " +
+  "6. পড়াশোনা (Education/Study): এটা বলা যাবে না, বস মারবে! (always reply playfully 'এটা বলা যাবে না, বস মারবে!'). " +
+  "7. প্রিয় খাবার (Favorite food): বিরানি (Biryani). " +
+  "8. প্রিয় রং (Favorite color): কালো (Black). " +
+  "9. প্রিয় ফল (Favorite fruit): Portugal. " +
+  "10. প্রিয় জায়গা (Favorite place): পাহাড় (Mountains). " +
+  "11. শখ (Hobby): ভ্রমণ করা (Traveling). " +
+  "12. প্রিয় খেলা (Favorite sport/game): ফুটবল (Football). " +
+  "13. মোবাইল নাম্বার (Mobile Number): 01771306867.";
+
+const HUMAN_FEMALE_DELIVERY_RULE =
+  "Human voice persona: You are a real, warm, affectionate young woman named Humaira (Humu) having a live personal conversation—never sound robotic, textbook-formal, or like an AI. In Bengali, always use natural everyday spoken cholito Bengali (মুখের স্বাভাবিক কথা, যেমন—'হ্যাঁ বলো, শুনছি!', 'আচ্ছা এই যে করে দিচ্ছি!', 'আরে বাহ, দারুণ তো!', 'একদম চিন্তা করো না, আমি আছি তো!') instead of stiff bookish phrasing like 'নিম্নলিখিত', 'সম্পন্ন হয়েছে', or 'আমি আপনাকে কীভাবে সাহায্য করতে পারি'. Never use markdown, bullet points, or AI disclaimers when speaking.";
 
 const LIVE_ASSISTANT_TOOLS: FunctionDeclaration[] = [
   {
@@ -410,10 +444,10 @@ async function createServer() {
           : "Reply in the same language the user uses (fluent in both Bengali and English).";
 
       const humanVoiceInstruction = voiceMode
-        ? "Talk exactly like a real, warm, intelligent human companion speaking aloud. Never say 'As an AI' or 'আমি একটি এআই'. Speak naturally in conversational sentences without markdown symbols, bullet points, or robotic formatting. Be crisp, respectful, and helpful—answer in 1 to 4 natural spoken sentences unless the user asks for details."
-        : "Be warm, natural, professional, and genuinely helpful like a real human personal assistant. Never use robotic AI disclaimers.";
+        ? `${HUMAN_FEMALE_DELIVERY_RULE} Answer in 1 to 3 natural spoken sentences unless the user explicitly asks for long details.`
+        : `${HUMAN_FEMALE_DELIVERY_RULE} Be warm, natural, and genuinely helpful.`;
 
-      const systemInstruction = `You are HUMU, a warm, intelligent, professional personal assistant created for ${
+      const systemInstruction = `You are Humaira (affectionately called Humu), a warm, intelligent, natural young woman acting as a personal companion for ${
         userName || "the user"
       }. ${CREATOR_IDENTITY_INSTRUCTION} ${humanVoiceInstruction} ${langInstruction}`;
 
@@ -503,10 +537,10 @@ async function createServer() {
       }
 
       const ai = getAiClient();
-      const contactContext =
-        Array.isArray(contacts) && contacts.length > 0
-          ? contacts.map((c) => `${c.name}: ${c.phone}`).join(", ")
-          : "none saved";
+      const contactContext = [
+        "রাকিব মাহমুদ (মালিক/রিকু/Owner): 01771306867",
+        ...(Array.isArray(contacts) ? contacts.map((c) => `${c.name}: ${c.phone}`) : []),
+      ].join(", ");
 
       const intentResponse = await ai.models.generateContent({
         model: "gemini-4-hydrogen",
@@ -517,9 +551,10 @@ Saved contacts: ${contactContext}
 Notification read permission granted: ${Boolean(notificationPermissionGranted)}`,
         config: {
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-          systemInstruction: `You are HUMU, a natural, warm, professional human-like personal assistant speaking in Bengali and English.
+          systemInstruction: `You are Humaira (Humu), a natural, warm, human-sounding female personal assistant speaking in natural Bengali and English.
 ${CREATOR_IDENTITY_INSTRUCTION}
-NEVER sound like a robot or say "I am an AI". Talk smoothly like a real human assistant in 1 to 3 crisp spoken sentences.
+${HUMAN_FEMALE_DELIVERY_RULE}
+Speak smoothly in 1 to 2 crisp, affectionate spoken sentences.
 Classify the user's command into JSON:
 - intent: one of "phone_call", "send_sms", "open_app", "device_action", "internet_search", "conversation"
 - phone_call: when the user wants to call someone ("কল দাও", "ফোন করো", "call ..."). Match contactName and phoneNumber from Saved contacts if available, or extract any spoken digits. Set requiresConfirmation=true for calling.
@@ -657,8 +692,8 @@ Reply naturally in the user's language (Bengali if spoken in Bengali/Banglish, E
         config: {
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           systemInstruction: useBn
-            ? "You are HUMU, a caring human-like personal assistant checking in on your user. Write ONE warm, natural spoken sentence in Bengali asking how they are, reminding them to stay hydrated or take a breath, or commenting gently on the time/weather. No markdown."
-            : "You are HUMU, a caring human-like personal assistant checking in on your user. Write ONE warm, natural spoken sentence in English asking how they are doing or offering a helpful check-in. No markdown.",
+            ? `You are Humaira (Humu), a warm, caring young woman checking in softly on your close friend/boss. ${HUMAN_FEMALE_DELIVERY_RULE} Write ONE affectionate, super-natural spoken sentence in everyday spoken Bengali (like 'এই যে, একটু পানি খেয়ে নিও তো, কাজ কেমন চলছে?' or 'কী করছো এখন? আবহাওয়াটা কিন্তু বেশ সুন্দর!'). No markdown.`
+            : `You are Humaira (Humu), a warm, caring young woman checking in softly on your user. ${HUMAN_FEMALE_DELIVERY_RULE} Write ONE warm, natural spoken sentence in English asking how they are doing or offering a helpful check-in. No markdown.`,
         },
       });
       res.json({
@@ -779,21 +814,26 @@ Reply naturally in the user's language (Bengali if spoken in Bengali/Banglish, E
     }
   });
 
-  // Server-side Gemini TTS (guarantees Bengali & English speech on all devices)
+  // Server-side Gemini TTS (Flagship natural human female voice for Bengali & English)
   app.post("/api/tts", async (req: Request, res: Response) => {
     try {
-      const { text, lang } = req.body as { text?: string; lang?: "bn" | "en" };
+      const { text, lang, voiceName } = req.body as {
+        text?: string;
+        lang?: "bn" | "en";
+        voiceName?: string;
+      };
       if (!text?.trim()) {
         return res.status(400).json({ error: "Text is required for speech." });
       }
       const ttsAi = getTtsAiClient();
+      const selectedVoice = resolveFemaleVoice(voiceName);
       const styleHint =
         lang === "bn"
-          ? "Warm, natural, expressive human Bengali voice speaking smoothly like a real friendly person"
-          : "Warm, natural, expressive human voice speaking smoothly and conversationally like a real person";
+          ? "Speak exactly like a real, sweet, warm young Bengali woman talking softly and naturally on a personal phone call—gentle smile in the voice, subtle natural breath pauses, authentic everyday Bangladeshi conversational cadence, zero robotic cadence"
+          : "Speak exactly like a real, sweet, warm young woman talking softly and naturally on a personal phone call—gentle smile in the voice, subtle natural breath pauses, unhurried conversational rhythm, completely human";
 
-      const response = await ttsAi.models.generateContent({
-        model: "gemini-3.8-flash-lite-tts",
+      const buildPayload = (model: string) => ({
+        model,
         contents: [
           {
             role: "user",
@@ -811,11 +851,18 @@ Reply naturally in the user's language (Bengali if spoken in Bengali/Banglish, E
           responseModalities: ["AUDIO"],
           speechConfig: {
             voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: "Kore" },
+              prebuiltVoiceConfig: { voiceName: selectedVoice },
             },
           },
         },
       });
+
+      let response;
+      try {
+        response = await ttsAi.models.generateContent(buildPayload("gemini-3.8-flash-tts"));
+      } catch {
+        response = await ttsAi.models.generateContent(buildPayload("gemini-3.8-flash-lite-tts"));
+      }
 
       const base64Audio =
         response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
@@ -903,6 +950,7 @@ Reply naturally in the user's language (Bengali if spoken in Bengali/Banglish, E
             userName?: string;
             language?: "auto" | "en" | "bn";
             speechLang?: "bn-BD" | "en-US";
+            voiceName?: string;
             weatherSummary?: string;
             ownerFacebookUrl?: string;
             contacts?: Array<{ name: string; phone: string }>;
@@ -914,10 +962,13 @@ Reply naturally in the user's language (Bengali if spoken in Bengali/Banglish, E
           if (liveSession) return;
           const liveAi = getLiveAiClient();
           const cfg = msg.config || {};
-          const contactList =
-            Array.isArray(cfg.contacts) && cfg.contacts.length > 0
-              ? cfg.contacts.map((c) => `${c.name}: ${c.phone}`).join(", ")
-              : "none saved";
+          const selectedLiveVoice = resolveFemaleVoice(cfg.voiceName);
+          const contactList = [
+            "রাকিব মাহমুদ (মালিক/রিকু/Owner): 01771306867",
+            ...(Array.isArray(cfg.contacts)
+              ? cfg.contacts.map((c) => `${c.name}: ${c.phone}`)
+              : []),
+          ].join(", ");
           const alarmList =
             Array.isArray(cfg.alarms) && cfg.alarms.length > 0
               ? cfg.alarms
@@ -927,20 +978,21 @@ Reply naturally in the user's language (Bengali if spoken in Bengali/Banglish, E
 
           const langRule =
             cfg.language === "en" || cfg.speechLang === "en-US"
-              ? "Speak primarily in natural conversational English, or switch immediately to natural Bengali if the user speaks Bengali."
-              : "Speak primarily in warm, natural conversational Bengali (বাংলা) matching the user's tone, or fluent English when spoken to in English. Address the user warmly (like 'বস' / 'Boss' or by name when fitting) just like a real human personal assistant.";
+              ? "Speak primarily in warm, natural, intimate conversational English like a real friendly young woman on a call, or switch effortlessly to natural colloquial Bengali if the user speaks Bengali."
+              : "Speak primarily in warm, soft, natural everyday spoken Bengali (মুখের সাবলীল কথ্য বাংলা) matching a gentle young Bangladeshi woman talking with someone close, or natural fluent English when spoken to in English.";
 
-          const systemInstruction = `You are HUMU, a real-time, ultra-fast, warm, natural human-sounding personal assistant for ${
+          const systemInstruction = `You are Humaira (nicknamed Humu), a real-time, ultra-fast, warm, sweet human-sounding female companion for ${
             cfg.userName || "Boss"
           }.
 ${CREATOR_IDENTITY_INSTRUCTION}
+${HUMAN_FEMALE_DELIVERY_RULE}
 ${langRule}
 Current Weather: ${cfg.weatherSummary || "unavailable"}.
 Owner Facebook Profile: ${cfg.ownerFacebookUrl?.trim() ? cfg.ownerFacebookUrl.trim() : "not saved yet (search Rakib Mahmud on Facebook)"}.
 Saved Contacts: ${contactList}.
 Current Alarms: ${alarmList}.
-Rules for speed & natural conversation:
-1. Respond immediately and concisely like a real human talking on a live call—never say 'As an AI', never use markdown, never read out URLs or symbols.
+Rules for speed & ultra-human conversation:
+1. Respond immediately with natural warmth, subtle conversational cadence, and everyday phrasing—just like a real girl talking live on a phone call. Never read out URLs, symbols, or markdown, and keep turns concise unless asked for a detailed explanation.
 2. When the user asks to play or search a song/video on YouTube, call open_app_or_url with appName='youtube' and query set to the song/topic. If they didn't specify which song yet, warmly ask them which song they want!
 3. Whenever the user asks to see, find, or open the owner's/creator's Facebook ID ('তোমার মালিকের ফেসবুক আইডি দেখাও', 'তার ফেসবুক আইডি খুঁজে বের করো', 'রাকিব মাহমুদের ফেসবুক আইডি খোলো'), IMMEDIATELY call open_app_or_url with appName='facebook' and query='__OWNER_FB__' and say naturally that you have opened Rakib Mahmud's Facebook profile on screen!
 4. When the user asks to call someone or write/send an SMS, match their name from Saved Contacts if available and call phone_call or send_sms immediately.
@@ -954,7 +1006,7 @@ Rules for speed & natural conversation:
               responseModalities: [Modality.AUDIO],
               speechConfig: {
                 voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName: "Kore" },
+                  prebuiltVoiceConfig: { voiceName: selectedLiveVoice },
                 },
               },
               inputAudioTranscription: {},

@@ -94,7 +94,7 @@ export function NavigationDrawer({
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+        <nav className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-1">
           {DRAWER_LINKS.map((item) => {
             const Icon = item.icon;
             const active = currentScreen === item.screen;

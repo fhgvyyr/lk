@@ -161,7 +161,7 @@ export function ChatScreen({
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 pt-3 pb-24 flex flex-col min-h-[calc(100vh-5rem)]">
+    <div className="max-w-4xl mx-auto px-4 pt-3 pb-24 flex flex-col min-h-[calc(100dvh-5rem)]">
       {/* Top Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-purple-500/20">
         <div className="flex items-center gap-2">
@@ -201,7 +201,7 @@ export function ChatScreen({
       </div>
 
       {/* Messages List */}
-      <div className="flex-1 py-4 space-y-4 overflow-y-auto">
+      <div className="flex-1 py-4 space-y-4">
         {messages.length === 0 ? (
           <div className="humu-neon-card rounded-2xl p-6 text-center my-6">
             <h2 className="font-display text-lg font-bold text-white">

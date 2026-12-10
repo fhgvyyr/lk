@@ -105,6 +105,7 @@ export interface UserSettings {
   voiceRate: number;
   voicePitch: number;
   selectedVoiceName: string;
+  humuVoiceId?: string;
   autoSpeakReplies: boolean;
   jarvisConfirmSensitive: boolean;
   notificationReadAllowed: boolean;

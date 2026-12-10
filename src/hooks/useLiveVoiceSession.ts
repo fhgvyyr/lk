@@ -354,6 +354,7 @@ export function useLiveVoiceSession({
                 userName: settings.userName,
                 language: settings.language,
                 speechLang: settings.speechLang,
+                voiceName: settings.humuVoiceId || "Sulafat",
                 weatherSummary,
                 ownerFacebookUrl: settings.ownerFacebookUrl,
                 contacts: (settings.contacts || []).map((c) => ({
@@ -506,6 +507,7 @@ export function useLiveVoiceSession({
       schedulePcm24Chunk,
       setPhaseSafe,
       settings.contacts,
+      settings.humuVoiceId,
       settings.language,
       settings.speechLang,
       settings.userName,

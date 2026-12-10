@@ -245,7 +245,12 @@ export function useSpeechAssistant(settings: UserSettings) {
 
   // Human-like voice playback: unlocked AudioContext + Gemini TTS (Bengali & English) with SpeechSynthesis fallback
   const speak = useCallback(
-    async (text: string, langHint?: "en" | "bn", onDone?: () => void) => {
+    async (
+      text: string,
+      langHint?: "en" | "bn",
+      onDone?: () => void,
+      voiceOverride?: string
+    ) => {
       if (!text.trim()) {
         onDone?.();
         return;
@@ -266,8 +271,8 @@ export function useSpeechAssistant(settings: UserSettings) {
           ? "bn"
           : "en";
 
-      // Use Gemini natural human TTS whenever default voice is active (supports fluent Bengali & English!)
-      const useGeminiHumanVoice = !settings.selectedVoiceName;
+      // Use Gemini natural human female voice whenever default voice is active or previewing
+      const useGeminiHumanVoice = Boolean(voiceOverride) || !settings.selectedVoiceName;
 
       if (useGeminiHumanVoice) {
         try {
@@ -275,6 +280,7 @@ export function useSpeechAssistant(settings: UserSettings) {
           const { audioBase64, mimeType } = await generateSpeechAudio({
             text: cleanText,
             lang: targetLang,
+            voiceName: voiceOverride || settings.humuVoiceId || "Sulafat",
           });
 
           const ctx = playbackCtxRef.current;
@@ -367,6 +373,7 @@ export function useSpeechAssistant(settings: UserSettings) {
       window.speechSynthesis.speak(utterance);
     },
     [
+      settings.humuVoiceId,
       settings.language,
       settings.selectedVoiceName,
       settings.voicePitch,

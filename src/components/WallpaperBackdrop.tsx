@@ -99,7 +99,7 @@ export function WallpaperBackdrop({
 }: WallpaperBackdropProps) {
   if (wallpaperId === "custom" && customWallpaperDataUrl) {
     return (
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden transform-gpu">
         <img
           src={customWallpaperDataUrl}
           alt=""
@@ -113,28 +113,28 @@ export function WallpaperBackdrop({
 
   if (wallpaperId === "reference_full") {
     return (
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden transform-gpu">
         <img
           src={DEFAULT_HUMU_AVATAR_SRC}
           alt=""
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover object-top scale-105 opacity-55"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#07051c]/75 via-[#090624]/60 to-[#060314]/92 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#07051c]/78 via-[#090624]/66 to-[#060314]/92" />
       </div>
     );
   }
 
   if (wallpaperId === "midnight_neon") {
     return (
-      <div className="pointer-events-none fixed inset-0 z-0 humu-bg-canvas" />
+      <div className="pointer-events-none fixed inset-0 z-0 humu-bg-canvas transform-gpu" />
     );
   }
 
   // Default: "screenshot_bloom" — exact neon purple, electric blue, cherry blossom & halo ambiance from reference screenshot
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden transform-gpu"
       style={{
         background:
           "radial-gradient(circle at 50% 34%, rgba(168, 85, 247, 0.36) 0%, rgba(37, 99, 235, 0.28) 38%, rgba(7, 5, 32, 0.96) 76%), linear-gradient(180deg, #060936 0%, #140842 46%, #07031c 100%)",
@@ -142,19 +142,19 @@ export function WallpaperBackdrop({
     >
       {/* Radiant Electric Blue & Magenta Halo Ring behind viewport center */}
       <div
-        className="absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] sm:w-[540px] sm:h-[540px] rounded-full opacity-55 blur-[1px]"
+        className="absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] sm:w-[540px] sm:h-[540px] rounded-full opacity-55"
         style={{
           border: "3px solid rgba(232, 121, 249, 0.55)",
           boxShadow:
-            "0 0 60px rgba(168, 85, 247, 0.55), inset 0 0 60px rgba(56, 189, 248, 0.35)",
+            "0 0 42px rgba(168, 85, 247, 0.45), inset 0 0 42px rgba(56, 189, 248, 0.3)",
         }}
       />
 
       {/* Top-left glowing cherry blossom branches matching screenshot */}
-      <BlossomCluster className="absolute -top-4 -left-6 w-64 sm:w-80 opacity-75 drop-shadow-[0_0_22px_rgba(232,121,249,0.5)]" />
+      <BlossomCluster className="absolute -top-4 -left-6 w-64 sm:w-80 opacity-80" />
 
       {/* Bottom glowing purple-pink blossom border matching screenshot */}
-      <BottomFlowers className="absolute bottom-12 left-0 right-0 w-full max-w-4xl mx-auto opacity-65 drop-shadow-[0_0_18px_rgba(232,121,249,0.45)]" />
+      <BottomFlowers className="absolute bottom-12 left-0 right-0 w-full max-w-4xl mx-auto opacity-70" />
 
       {/* Soft readability scrim so foreground UI stays sharp */}
       <div className="absolute inset-0 bg-[#060418]/32" />

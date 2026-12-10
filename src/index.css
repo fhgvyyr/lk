@@ -7,12 +7,19 @@
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
   }
 
-  html, body {
+  html {
     font-family: var(--font-sans);
     background-color: #060414;
     color: #f4f1ff;
-    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
     overscroll-behavior-y: contain;
+  }
+
+  body {
+    margin: 0;
+    background-color: #060414;
+    color: #f4f1ff;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -40,21 +47,31 @@
 }
 
 .humu-neon-card {
-  background: linear-gradient(155deg, rgba(28, 16, 66, 0.72) 0%, rgba(12, 10, 36, 0.84) 100%);
+  background: linear-gradient(155deg, rgba(28, 16, 66, 0.86) 0%, rgba(12, 10, 36, 0.92) 100%);
   border: 1px solid rgba(168, 85, 247, 0.42);
   box-shadow:
-    0 0 22px rgba(139, 92, 246, 0.16),
+    0 0 18px rgba(139, 92, 246, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(16px);
 }
 
 .humu-neon-card-blue {
-  background: linear-gradient(155deg, rgba(16, 24, 68, 0.72) 0%, rgba(10, 12, 38, 0.84) 100%);
+  background: linear-gradient(155deg, rgba(16, 24, 68, 0.86) 0%, rgba(10, 12, 38, 0.92) 100%);
   border: 1px solid rgba(56, 189, 248, 0.42);
   box-shadow:
-    0 0 22px rgba(59, 130, 246, 0.18),
+    0 0 18px rgba(59, 130, 246, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(16px);
+}
+
+@media (min-width: 769px) {
+  .humu-neon-card {
+    background: linear-gradient(155deg, rgba(28, 16, 66, 0.72) 0%, rgba(12, 10, 36, 0.84) 100%);
+    backdrop-filter: blur(8px);
+  }
+
+  .humu-neon-card-blue {
+    background: linear-gradient(155deg, rgba(16, 24, 68, 0.72) 0%, rgba(10, 12, 38, 0.84) 100%);
+    backdrop-filter: blur(8px);
+  }
 }
 
 .humu-neon-btn {
@@ -142,22 +159,27 @@
 
 .animate-humu-breathe {
   animation: humuBreathe 5.2s ease-in-out infinite;
+  will-change: transform;
 }
 
 .animate-humu-halo {
   animation: humuHaloSpin 22s linear infinite;
+  will-change: transform;
 }
 
 .animate-humu-ripple {
   animation: humuRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
 }
 
 .animate-humu-speak {
   animation: humuSpeakPulse 0.65s ease-in-out infinite;
+  will-change: transform;
 }
 
 .animate-humu-butterfly {
   animation: humuFloatButterfly 4.5s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
