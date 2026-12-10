@@ -21,6 +21,7 @@ import type {
   WallpaperPresetId,
 } from "../types/humu";
 import { DEFAULT_HUMU_AVATAR_SRC } from "./HumuAvatar";
+import { PermissionControlPanel } from "./PermissionControlPanel";
 
 interface SettingsScreenProps {
   settings: UserSettings;
@@ -721,12 +722,18 @@ export function SettingsScreen({
         </div>
       </section>
 
-      {/* 5. Weather, Time & Privacy */}
+      {/* 5. Controls, Permissions, Time & Weather */}
+      <PermissionControlPanel
+        settings={settings}
+        setSettings={setSettings}
+        onRefreshWeather={onRefreshWeather}
+      />
+
       <section className="humu-neon-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex items-center gap-2.5">
           <MapPin className="w-5 h-5 text-sky-300" />
           <h2 className="font-display text-base sm:text-lg font-bold text-white">
-            5. Time, Weather & Privacy
+            5. Time, Weather & Safety Controls
           </h2>
         </div>
 
