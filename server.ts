@@ -1168,9 +1168,36 @@ Rules for speed & ultra-human conversation:
   if (process.env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
-      server: { middlewareMode: true, hmr: false },
+      server: { middlewareMode: true, hmr: false, ws: false, watch: null },
       appType: "spa",
     });
+
+    // Vite 8 injects /@vite/client which attempts to open a WebSocket to port 24678
+    // even when hmr/ws are false in middlewareMode. Replace the underlying WebSocket
+    // transport with a silent no-op transport so transport.connect() succeeds without
+    // opening a socket AND import.meta.hot.send() (e.g. vite-plugin-pwa) never throws
+    // SendBeforeConnectError.
+    app.get("/@vite/client", async (req: Request, res: Response, next) => {
+      try {
+        const result = await vite.transformRequest(req.originalUrl || "/@vite/client");
+        if (!result) return next();
+        const patched = result.code.replace(
+          /const transport = normalizeModuleRunnerTransport\(\(\(\) => \{[\s\S]*?\}\)\(\)\);/,
+          "const transport = normalizeModuleRunnerTransport({ async connect() {}, async disconnect() {}, send() {} }); /* HMR WebSocket disabled */",
+        );
+        res
+          .status(200)
+          .set({
+            "Content-Type": "text/javascript; charset=utf-8",
+            "Cache-Control": "no-cache",
+            Vary: "Origin",
+          })
+          .send(patched);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, "dist");
