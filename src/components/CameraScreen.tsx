@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera,
   ImagePlus,
+  Monitor,
   RefreshCw,
   Send,
   SwitchCamera,
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 import { sendChatMessage } from "../services/api";
 import type { HistoryEntry, UserSettings } from "../types/humu";
+import { explainDeviceError } from "../utils/diagnostics";
 
 interface CameraScreenProps {
   settings: UserSettings;
@@ -48,7 +50,9 @@ export function CameraScreen({
       stopCamera();
       setCameraError(null);
       if (!navigator.mediaDevices?.getUserMedia) {
-        setCameraError("Camera access is not supported in this browser. Upload a photo instead.");
+        setCameraError(
+          "এই ব্রাউজারে সরাসরি ক্যামেরা অ্যাক্সেস নেই — নিচের Gallery বাটনে ট্যাপ করে ছবি আপলোড করতে পারবেন।"
+        );
         return;
       }
       try {
@@ -62,14 +66,49 @@ export function CameraScreen({
           await videoRef.current.play();
         }
         setCameraReady(true);
-      } catch {
-        setCameraError(
-          "Camera permission denied or no camera detected. Grant permission or upload an image below."
-        );
+      } catch (err) {
+        setCameraError(explainDeviceError("camera", err));
       }
     },
     [stopCamera]
   );
+
+  const handleScreenCapture = async () => {
+    setCameraError(null);
+    setApiError(null);
+    const md = navigator.mediaDevices as MediaDevices & {
+      getDisplayMedia?: (opts: MediaStreamConstraints) => Promise<MediaStream>;
+    };
+    if (!md?.getDisplayMedia) {
+      setApiError(explainDeviceError("screen", new Error("Unsupported")));
+      return;
+    }
+    try {
+      const displayStream = await md.getDisplayMedia({ video: true, audio: false });
+      const track = displayStream.getVideoTracks()[0];
+      const tempVideo = document.createElement("video");
+      tempVideo.srcObject = displayStream;
+      tempVideo.muted = true;
+      await tempVideo.play();
+      await new Promise((r) => window.setTimeout(r, 150));
+
+      const canvas = canvasRef.current || document.createElement("canvas");
+      canvas.width = tempVideo.videoWidth || 1280;
+      canvas.height = tempVideo.videoHeight || 720;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+        setCapturedImage(canvas.toDataURL("image/jpeg", 0.9));
+        setAnalysis(null);
+        setPrompt("এই স্ক্রিনে কী লেখা আছে বা কী দেখা যাচ্ছে তা বিস্তারিত বুঝিয়ে বলো।");
+        stopCamera();
+      }
+      if (track) track.stop();
+      displayStream.getTracks().forEach((t) => t.stop());
+    } catch (err) {
+      setApiError(explainDeviceError("screen", err));
+    }
+  };
 
   useEffect(() => {
     if (!capturedImage) {
@@ -119,6 +158,7 @@ export function CameraScreen({
         imageMimeType: "image/jpeg",
         userName: settings.userName,
         language: settings.language,
+        aiResponseDepth: settings.aiResponseDepth,
       });
       setAnalysis(res.reply);
       onAddHistory({
@@ -211,6 +251,15 @@ export function CameraScreen({
               >
                 <Camera className="w-4 h-4" />
                 <span>Take Photo</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleScreenCapture}
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-purple-950/60 border border-purple-400/35 text-xs font-medium text-sky-100 flex items-center gap-2 hover:border-sky-400/60 cursor-pointer"
+              >
+                <Monitor className="w-4 h-4" />
+                <span>Screen</span>
               </button>
 
               <button

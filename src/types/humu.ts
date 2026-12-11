@@ -106,6 +106,8 @@ export interface UserSettings {
   voicePitch: number;
   selectedVoiceName: string;
   humuVoiceId?: string;
+  aiResponseDepth?: "fast" | "balanced" | "deep";
+  keepScreenAwake?: boolean;
   autoSpeakReplies: boolean;
   jarvisConfirmSensitive: boolean;
   notificationReadAllowed: boolean;

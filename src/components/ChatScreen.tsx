@@ -105,6 +105,7 @@ export function ChatScreen({
         history: messages,
         userName: settings.userName,
         language: settings.language,
+        aiResponseDepth: settings.aiResponseDepth,
         useSearch: useWebSearch,
       });
 

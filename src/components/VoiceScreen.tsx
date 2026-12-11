@@ -17,6 +17,7 @@ interface VoiceScreenProps {
   onReplayReply: () => void;
   onQuickPrompt: (prompt: string) => void;
   onOpenLiveOrb?: () => void;
+  onOpenPermissions?: () => void;
 }
 
 export function VoiceScreen({
@@ -33,6 +34,7 @@ export function VoiceScreen({
   onReplayReply,
   onQuickPrompt,
   onOpenLiveOrb,
+  onOpenPermissions,
 }: VoiceScreenProps) {
   const [voiceLang, setVoiceLang] = useState<"en-US" | "bn-BD">(
     settings.language === "en" ? "en-US" : settings.speechLang || "bn-BD"
@@ -135,7 +137,18 @@ export function VoiceScreen({
         </div>
 
         {micError && (
-          <p className="mt-2.5 text-xs text-rose-200">{micError}</p>
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-500/10 border border-rose-400/25 px-3 py-2">
+            <p className="text-xs text-rose-200 leading-relaxed">{micError}</p>
+            {onOpenPermissions && (
+              <button
+                type="button"
+                onClick={onOpenPermissions}
+                className="shrink-0 min-h-[34px] px-3 rounded-lg bg-violet-500/25 border border-violet-300/45 text-[11px] font-semibold text-white cursor-pointer"
+              >
+                পারমিশন চেক করুন →
+              </button>
+            )}
+          </div>
         )}
 
         {(interimTranscript || lastTranscript) && (

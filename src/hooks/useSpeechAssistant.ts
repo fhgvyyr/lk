@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { generateSpeechAudio, transcribeAudio } from "../services/api";
 import type { UserSettings } from "../types/humu";
+import { explainDeviceError } from "../utils/diagnostics";
 
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
@@ -388,7 +389,9 @@ export function useSpeechAssistant(settings: UserSettings) {
     async (langHint: string) => {
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
         setMicUnavailable(true);
-        setMicError("Microphone recording is not supported in this browser.");
+        setMicError(
+          "এই ব্রাউজারে সরাসরি মাইক্রোফোন রেকর্ডিং সাপোর্ট করছে না—দয়া করে আধুনিক Chrome/Edge ব্যবহার করুন বা লিখে জিজ্ঞেস করুন।"
+        );
         return false;
       }
 
@@ -461,12 +464,10 @@ export function useSpeechAssistant(settings: UserSettings) {
         setMicError(null);
         startRecorderMeter(stream);
         return true;
-      } catch {
+      } catch (err) {
         usingRecorderRef.current = false;
         setMicUnavailable(true);
-        setMicError(
-          "মাইক্রোফোন পারমিশন পাওয়া যায়নি। ব্রাউজার সেটিংস থেকে মাইক্রোফোন চালু করুন।"
-        );
+        setMicError(explainDeviceError("microphone", err));
         stopWaveVisuals();
         return false;
       }
@@ -565,7 +566,7 @@ export function useSpeechAssistant(settings: UserSettings) {
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
           setMicUnavailable(true);
           setMicError(
-            "মাইক্রোফোন পারমিশন ব্লক করা আছে। ব্রাউজার থেকে পারমিশন অনুমতি দিন।"
+            "মাইক্রোফোন পারমিশন বন্ধ/ব্লক করা আছে—তাই কথা শুনতে পারছি না। Settings > Permissions অথবা অ্যাড্রেস বারের 🔒 আইকন থেকে Microphone Allow করুন।"
           );
           stopListening();
         } else if (event.error === "network" || event.error === "audio-capture") {
@@ -580,11 +581,13 @@ export function useSpeechAssistant(settings: UserSettings) {
           startAudioRecordingFallback(activeLangRef.current);
         } else if (event.error === "no-speech") {
           if (!continuousModeRef.current) {
-            setMicError("কোনো কথা শোনা যায়নি। মাইক্রোফোন ট্যাপ করে আবার বলুন।");
+            setMicError("কোনো কথা শোনা যায়নি—মাইক্রোফোন বাটনে ট্যাপ করে স্পষ্টভাবে আবার বলুন।");
             stopListening();
           }
         } else if (event.error !== "aborted") {
-          setMicError(`Microphone error: ${event.error}`);
+          setMicError(
+            `মাইক্রোফোন সমস্যা (${event.error}): কথা শোনা সম্ভব হচ্ছে না। সেটিংস থেকে মাইক্রোফোন পারমিশন চেক করুন।`
+          );
           stopListening();
         }
       };

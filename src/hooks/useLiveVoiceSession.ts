@@ -5,6 +5,7 @@ import type {
   LiveVoicePhase,
   UserSettings,
 } from "../types/humu";
+import { explainDeviceError } from "../utils/diagnostics";
 
 interface UseLiveVoiceOptions {
   settings: UserSettings;
@@ -320,6 +321,18 @@ export function useLiveVoiceSession({
         sSrc.connect(outputCtx.destination);
         sSrc.start(0);
 
+        if (!navigator.onLine) {
+          throw new Error(
+            "ইন্টারনেট সংযোগ বন্ধ আছে — তাই লাইভ ভয়েস কল চালু করা যাচ্ছে না।"
+          );
+        }
+
+        if (!navigator.mediaDevices?.getUserMedia) {
+          throw new Error(
+            "এই ব্রাউজার বা ওয়েবভিউয়ে মাইক্রোফোন অ্যাক্সেস সাপোর্ট নেই — তাই লাইভ কল চালু করা যাচ্ছে না।"
+          );
+        }
+
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: true,
@@ -331,15 +344,17 @@ export function useLiveVoiceSession({
         mediaStreamRef.current = stream;
 
         // Keep Android phone screen awake during live hands-free voice conversation
-        try {
-          const navWithWakeLock = navigator as Navigator & {
-            wakeLock?: { request: (type: "screen") => Promise<{ release: () => Promise<void> }> };
-          };
-          if (navWithWakeLock.wakeLock) {
-            wakeLockRef.current = await navWithWakeLock.wakeLock.request("screen");
+        if (settings.keepScreenAwake !== false) {
+          try {
+            const navWithWakeLock = navigator as Navigator & {
+              wakeLock?: { request: (type: "screen") => Promise<{ release: () => Promise<void> }> };
+            };
+            if (navWithWakeLock.wakeLock) {
+              wakeLockRef.current = await navWithWakeLock.wakeLock.request("screen");
+            }
+          } catch {
+            // Wake Lock optional on unsupported browsers
           }
-        } catch {
-          // Wake Lock optional on unsupported browsers
         }
 
         const protocol = window.location.protocol === "https:" ? "wss" : "ws";
@@ -489,12 +504,7 @@ export function useLiveVoiceSession({
           }
         };
       } catch (err) {
-        const msg =
-          err instanceof Error && err.name === "NotAllowedError"
-            ? "মাইক্রোফোন পারমিশন দেওয়া হয়নি। ব্রাউজার সেটিংস থেকে অনুমতি দিন।"
-            : err instanceof Error
-            ? err.message
-            : "মাইক্রোফোন চালু করা যায়নি।";
+        const msg = explainDeviceError("live", err);
         setErrorMessage(msg);
         setPhaseSafe("error");
         cleanupHardwareAndWs();
@@ -508,7 +518,9 @@ export function useLiveVoiceSession({
       setPhaseSafe,
       settings.contacts,
       settings.humuVoiceId,
+      settings.keepScreenAwake,
       settings.language,
+      settings.ownerFacebookUrl,
       settings.speechLang,
       settings.userName,
       weatherSummary,

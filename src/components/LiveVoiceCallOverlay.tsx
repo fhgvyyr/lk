@@ -16,6 +16,7 @@ interface LiveVoiceCallOverlayProps {
   onEnd: () => void;
   onInterrupt: () => void;
   onRetry: () => void;
+  onOpenPermissions?: () => void;
 }
 
 function HumuCrownCrest({
@@ -131,6 +132,7 @@ export function LiveVoiceCallOverlay({
   onEnd,
   onInterrupt,
   onRetry,
+  onOpenPermissions,
 }: LiveVoiceCallOverlayProps) {
   if (!isOpen) return null;
 
@@ -380,16 +382,27 @@ export function LiveVoiceCallOverlay({
         {(userTranscript || assistantTranscript || errorMessage) && (
           <div className="mt-5 w-full max-w-md rounded-2xl px-4 py-3 bg-white/[0.06] border border-purple-400/25 backdrop-blur-md text-left space-y-1.5">
             {errorMessage ? (
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs text-rose-200">{errorMessage}</p>
-                <button
-                  type="button"
-                  onClick={onRetry}
-                  className="shrink-0 px-3 py-1.5 rounded-xl bg-purple-600/80 text-xs font-semibold text-white flex items-center gap-1 cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Retry</span>
-                </button>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-xs text-rose-200 leading-relaxed">{errorMessage}</p>
+                <div className="flex items-center gap-2 shrink-0">
+                  {onOpenPermissions && (
+                    <button
+                      type="button"
+                      onClick={onOpenPermissions}
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-purple-300/35 text-xs font-semibold text-white cursor-pointer"
+                    >
+                      পারমিশন দেখুন
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onRetry}
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-purple-600/80 text-xs font-semibold text-white flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Retry</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <>

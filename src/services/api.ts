@@ -39,6 +39,7 @@ export async function sendChatMessage(payload: {
   history?: ChatMessage[];
   userName?: string;
   language?: "auto" | "en" | "bn";
+  aiResponseDepth?: "fast" | "balanced" | "deep";
   useSearch?: boolean;
   voiceMode?: boolean;
 }): Promise<{ reply: string; sources: ChatSource[] }> {

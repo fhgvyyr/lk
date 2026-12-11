@@ -14,6 +14,7 @@ interface LiveListeningBarProps {
   onToggleListening: () => void;
   onStopSpeaking: () => void;
   onOpenChat?: () => void;
+  onOpenPermissions?: () => void;
 }
 
 export function LiveListeningBar({
@@ -29,6 +30,7 @@ export function LiveListeningBar({
   onToggleListening,
   onStopSpeaking,
   onOpenChat,
+  onOpenPermissions,
 }: LiveListeningBarProps) {
   const isListening = state === "listening";
   const isProcessing = state === "processing";
@@ -193,7 +195,18 @@ export function LiveListeningBar({
         </p>
       )}
       {micError && (
-        <p className="mt-2.5 text-xs text-rose-200/95">{micError}</p>
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-500/10 border border-rose-400/25 px-3 py-2">
+          <p className="text-xs text-rose-200/95 leading-relaxed">{micError}</p>
+          {onOpenPermissions && (
+            <button
+              type="button"
+              onClick={onOpenPermissions}
+              className="shrink-0 min-h-[34px] px-3 rounded-lg bg-violet-500/25 border border-violet-300/45 text-[11px] font-semibold text-white cursor-pointer"
+            >
+              পারমিশন চেক করুন →
+            </button>
+          )}
+        </div>
       )}
       {!interimTranscript && !micError && lastReplyPreview && (
         <button

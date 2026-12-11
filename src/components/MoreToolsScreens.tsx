@@ -521,7 +521,11 @@ export function PhoneControlScreen({
   return (
     <div className="max-w-4xl mx-auto px-4 pt-4 pb-24 space-y-4">
       {/* All Assistant Permissions & Controls */}
-      <PermissionControlPanel settings={settings} setSettings={setSettings} />
+      <PermissionControlPanel
+        settings={settings}
+        setSettings={setSettings}
+        onOpenCameraScreen={() => onNavigate("camera")}
+      />
 
       {/* Real Device Telemetry */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

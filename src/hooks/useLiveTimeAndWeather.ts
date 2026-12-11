@@ -53,7 +53,13 @@ export function useLiveTimeAndWeather(settings: UserSettings) {
         : await fetchLiveWeather();
       setWeather(data);
     } catch (err) {
-      setWeatherError(err instanceof Error ? err.message : "Weather unavailable");
+      const msg =
+        !navigator.onLine
+          ? "ইন্টারনেট সংযোগ বন্ধ থাকায় লাইভ আবহাওয়া আপডেট করা যাচ্ছে না।"
+          : err instanceof Error
+          ? err.message
+          : "আবহাওয়া তথ্য পাওয়া যাচ্ছে না — Settings > Permissions থেকে Location চালু করুন অথবা শহর বেছে নিন।";
+      setWeatherError(msg);
     } finally {
       setWeatherLoading(false);
     }

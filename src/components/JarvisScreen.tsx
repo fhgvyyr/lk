@@ -216,7 +216,9 @@ export function JarvisScreen({
         onSpeak(msg, res.detectedLanguage);
       } else if (act === "read_notifications") {
         if (!settings.notificationReadAllowed) {
-          setActionStatus("Notification reading permission is turned off.");
+          setActionStatus(
+            "নোটিফিকেশন পড়ার পারমিশন বন্ধ আছে — তাই নোটিফিকেশন পড়ে শোনাতে পারছি না। ওপরের বা Settings থেকে পারমিশন চালু করুন।"
+          );
           return;
         }
         const summary =
@@ -428,7 +430,16 @@ export function JarvisScreen({
             </p>
           )}
           {micError && (
-            <p className="text-xs text-rose-200 px-1">{micError}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-500/12 border border-rose-400/30 px-3 py-2">
+              <p className="text-xs text-rose-200 leading-relaxed">{micError}</p>
+              <button
+                type="button"
+                onClick={() => onNavigate("settings")}
+                className="shrink-0 min-h-[34px] px-3 rounded-lg bg-violet-500/25 border border-violet-300/45 text-[11px] font-semibold text-white cursor-pointer"
+              >
+                পারমিশন চেক করুন →
+              </button>
+            </div>
           )}
 
           {/* Notification Permission Gate */}
@@ -513,7 +524,18 @@ export function JarvisScreen({
           {/* Jarvis Response Card */}
           {(lastResult || actionStatus || error) && (
             <div className="humu-neon-card rounded-2xl p-4 space-y-2.5">
-              {error && <p className="text-xs text-rose-200">{error}</p>}
+              {error && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-500/12 border border-rose-400/30 px-3 py-2">
+                  <p className="text-xs text-rose-200 leading-relaxed">{error}</p>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("settings")}
+                    className="shrink-0 min-h-[34px] px-3 rounded-lg bg-violet-500/25 border border-violet-300/45 text-[11px] font-semibold text-white cursor-pointer"
+                  >
+                    পারমিশন চেক করুন →
+                  </button>
+                </div>
+              )}
               {lastResult && (
                 <>
                   <div className="flex items-center justify-between gap-2">

@@ -67,6 +67,8 @@ const DEFAULT_SETTINGS: UserSettings = {
   jarvisConfirmSensitive: true,
   notificationReadAllowed: false,
   manualWeatherCity: null,
+  aiResponseDepth: "balanced",
+  keepScreenAwake: true,
 };
 
 const APP_URLS: Record<string, { url?: string; screen?: AppScreen }> = {
@@ -657,6 +659,22 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   };
 
+  const openPermissionsHub = useCallback(() => {
+    if (liveVoice.isOpen) {
+      liveVoice.stopLiveSession();
+    }
+    if (speech.isListening) {
+      userStoppedRef.current = true;
+      speech.stopListening();
+    }
+    setScreen("settings");
+    window.setTimeout(() => {
+      document
+        .getElementById("humu-permissions-hub")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 90);
+  }, [liveVoice, speech]);
+
   return (
     <div className="min-h-[100dvh] relative text-slate-100 flex flex-col overflow-x-clip">
       <WallpaperBackdrop
@@ -784,6 +802,7 @@ export default function App() {
               }}
               onAvatarTap={() => launchRealTimeLiveVoice()}
               onQuickAsk={handleHomeQuickAsk}
+              onOpenPermissions={openPermissionsHub}
             />
           )}
 
@@ -827,6 +846,7 @@ export default function App() {
               onReplayReply={() => lastVoiceReply && speech.speak(lastVoiceReply)}
               onQuickPrompt={(q) => handleVoiceQuery(q)}
               onOpenLiveOrb={() => launchRealTimeLiveVoice()}
+              onOpenPermissions={openPermissionsHub}
             />
           )}
 
@@ -896,6 +916,7 @@ export default function App() {
                 )
               }
               onTriggerCheckInNow={() => triggerCheckIn(true)}
+              onOpenCamera={() => handleNavigate("camera")}
             />
           )}
 
@@ -977,6 +998,7 @@ export default function App() {
         onEnd={liveVoice.stopLiveSession}
         onInterrupt={liveVoice.interruptPlayback}
         onRetry={() => launchRealTimeLiveVoice()}
+        onOpenPermissions={openPermissionsHub}
       />
 
       {/* Real Call (tel:) & SMS Composer (sms:) Modal */}

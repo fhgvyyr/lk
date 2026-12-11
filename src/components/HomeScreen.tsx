@@ -53,6 +53,7 @@ interface HomeScreenProps {
   onStopSpeaking: () => void;
   onAvatarTap: () => void;
   onQuickAsk: (text: string) => void;
+  onOpenPermissions?: () => void;
 }
 
 function WeatherIcon({ icon }: { icon?: string }) {
@@ -103,6 +104,7 @@ export function HomeScreen({
   onStopSpeaking,
   onAvatarTap,
   onQuickAsk,
+  onOpenPermissions,
 }: HomeScreenProps) {
   const [quickInput, setQuickInput] = useState("");
   const activeAlarms = alarms.filter((a) => a.enabled);
@@ -149,17 +151,28 @@ export function HomeScreen({
                   <span>Fetching live local weather...</span>
                 </div>
               ) : weatherError && !weather ? (
-                <div className="flex items-center justify-between w-full gap-2">
-                  <span className="text-xs text-rose-200 truncate">
+                <div className="flex flex-wrap items-center justify-between w-full gap-2">
+                  <span className="text-xs text-rose-200 leading-snug">
                     {weatherError}
                   </span>
-                  <button
-                    type="button"
-                    onClick={onRefreshWeather}
-                    className="shrink-0 text-xs font-medium text-sky-300 hover:text-white underline cursor-pointer"
-                  >
-                    Retry
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {onOpenPermissions && (
+                      <button
+                        type="button"
+                        onClick={onOpenPermissions}
+                        className="text-xs font-medium text-violet-200 hover:text-white underline cursor-pointer"
+                      >
+                        পারমিশন দেখুন
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={onRefreshWeather}
+                      className="text-xs font-medium text-sky-300 hover:text-white underline cursor-pointer"
+                    >
+                      Retry
+                    </button>
+                  </div>
                 </div>
               ) : weather ? (
                 <>
@@ -394,6 +407,7 @@ export function HomeScreen({
             onToggleListening={onToggleListening}
             onStopSpeaking={onStopSpeaking}
             onOpenChat={() => onNavigate("chat")}
+            onOpenPermissions={onOpenPermissions}
           />
         </div>
       </div>

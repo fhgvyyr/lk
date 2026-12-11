@@ -418,6 +418,7 @@ async function createServer() {
         history,
         userName,
         language,
+        aiResponseDepth,
         useSearch,
         voiceMode,
       } = req.body as {
@@ -427,6 +428,7 @@ async function createServer() {
         history?: Array<{ role: "user" | "assistant"; text: string }>;
         userName?: string;
         language?: "auto" | "en" | "bn";
+        aiResponseDepth?: "fast" | "balanced" | "deep";
         useSearch?: boolean;
         voiceMode?: boolean;
       };
@@ -443,9 +445,16 @@ async function createServer() {
           ? "Always reply naturally in English unless the user explicitly asks for Bengali."
           : "Reply in the same language the user uses (fluent in both Bengali and English).";
 
+      const depthRule =
+        aiResponseDepth === "deep"
+          ? "Give thoughtful, thorough, well-explained answers with helpful practical clarity while keeping the tone warm and natural."
+          : aiResponseDepth === "fast"
+          ? "Keep replies crisp, direct, and lightweight."
+          : "Balance brevity with warmth and clarity.";
+
       const humanVoiceInstruction = voiceMode
         ? `${HUMAN_FEMALE_DELIVERY_RULE} Answer in 1 to 3 natural spoken sentences unless the user explicitly asks for long details.`
-        : `${HUMAN_FEMALE_DELIVERY_RULE} Be warm, natural, and genuinely helpful.`;
+        : `${HUMAN_FEMALE_DELIVERY_RULE} ${depthRule} Be warm, natural, and genuinely helpful.`;
 
       const systemInstruction = `You are Humaira (affectionately called Humu), a warm, intelligent, natural young woman acting as a personal companion for ${
         userName || "the user"
@@ -484,7 +493,10 @@ async function createServer() {
 
       const config: Record<string, unknown> = {
         systemInstruction,
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        thinkingConfig: {
+          thinkingLevel:
+            aiResponseDepth === "deep" ? ThinkingLevel.MEDIUM : ThinkingLevel.LOW,
+        },
       };
       if (useSearch) {
         config.tools = [{ googleSearch: {} }];
